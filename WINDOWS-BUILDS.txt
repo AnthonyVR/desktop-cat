@@ -7,18 +7,25 @@ Each push to main or master builds on a Windows runner. You can also use
 GitHub > Actions > Build Windows app > Run workflow without changing code.
 The workflow installs the pinned build dependencies, runs the test suite,
 builds DesktopCat.exe, and launches the EXE from outside the source folder
-using a temporary save. It then uploads the standalone ZIP and SHA-256 hash.
+using a temporary save. It then uploads the standalone ZIP and SHA-256 hash
+and publishes a GitHub Release after all checks succeed.
 
 GET THE DOWNLOAD
-1. Open the repository's Actions tab.
-2. Select the latest successful Build Windows app run.
-3. Under Artifacts, download DesktopCat-Windows.
-4. Extract that artifact download. Send the contained DesktopCat-Windows.zip
-   to the recipient. They need no GitHub account or Python installation.
-5. The recipient extracts it and runs DesktopCat/DesktopCat.exe.
+Share this permanent direct download link (no GitHub login required):
+https://github.com/AnthonyVR/desktop-cat/releases/latest/download/DesktopCat-Windows.zip
 
-Artifacts are retained for 30 days; keep a copy of versions you distribute.
-No automatic publication or client auto-update is configured.
+Or browse releases and download DesktopCat-Windows.zip under Assets:
+https://github.com/AnthonyVR/desktop-cat/releases/latest
+
+The recipient extracts the ZIP and runs DesktopCat/DesktopCat.exe.
+No Python installation is needed. Close the old app before replacing its folder;
+saved cat data lives separately and is preserved.
+
+Each successful main/master build publishes a new release, tagged with the build
+number and attempt. Assets upload to a draft before it becomes the latest release.
+Older releases remain available; failed builds leave the latest download unchanged.
+Actions artifacts are also retained for 30 days, but require login to download.
+Client auto-update is not configured: recipients download updates manually.
 The folder contains supporting files: send the complete ZIP, not the EXE alone.
 The package is unsigned; Smart App Control may still block it.
 The automated offscreen test does not replace checking taskbar alignment,

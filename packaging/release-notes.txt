@@ -1,0 +1,13 @@
+Download DesktopCat-Windows.zip under Assets. No GitHub account or Python required.
+
+Extract the entire ZIP, open the DesktopCat folder, and run DesktopCat.exe.
+Keep the supporting files alongside the EXE.
+
+Updating: close Desktop Cat first, extract the new ZIP, and replace the old app
+folder. Your saved cat is stored separately and will be preserved.
+
+This build passed the regression tests and a packaged EXE startup check on Windows.
+The app is unsigned; Windows Smart App Control may still block it.
+
+Permanent link to the newest Windows ZIP:
+https://github.com/AnthonyVR/desktop-cat/releases/latest/download/DesktopCat-Windows.zip

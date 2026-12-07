@@ -4,7 +4,7 @@ on:
     branches: [main, master]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: windows-build-${{ github.ref }}
   cancel-in-progress: true
@@ -52,3 +52,17 @@ jobs:
             dist/DesktopCat-Windows.zip.sha256
           if-no-files-found: error
           retention-days: 30
+      - name: Publish public Windows release
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          release_tag="windows-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$release_tag" \
+            dist/DesktopCat-Windows.zip dist/DesktopCat-Windows.zip.sha256 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Desktop Cat for Windows — build ${GITHUB_RUN_NUMBER}" \
+            --notes-file packaging/release-notes.txt --draft
+          gh release edit "$release_tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest

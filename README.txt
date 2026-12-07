@@ -2,9 +2,9 @@ DESKTOP CAT
 
 A small desktop companion for Windows and Kubuntu X11.
 
-Windows downloads: Actions > Build Windows app > latest successful run > Artifacts.
-Extract the artifact and send DesktopCat-Windows.zip to the recipient.
-Extract that ZIP, then double-click DesktopCat.exe. No Python required.
+Windows download (no GitHub account or Python required):
+https://github.com/AnthonyVR/desktop-cat/releases/latest/download/DesktopCat-Windows.zip
+Extract the ZIP, open the DesktopCat folder, then double-click DesktopCat.exe.
 
 Developer build instructions: WINDOWS-BUILDS.txt.
 Local source: install requirements.txt, then run python cat.py.
