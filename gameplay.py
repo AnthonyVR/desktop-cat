@@ -31,6 +31,10 @@ class GameCat(SicknessMixin, Cat):
         self.pet_reward_active = False
         self.pet_attention_seconds = 0.0
         self.playing = False
+        self.drag_origin = None
+        self.drag_offset = None
+        self.dragging = False
+        self.drop_rest_remaining = 0.0
         self.restoring = True
         self.clock = clock
         self.rng = rng or random.Random()
@@ -190,12 +194,14 @@ class GameCat(SicknessMixin, Cat):
     def request_action(self, name):
         if self.dead or (self.game_ready and (self.paused or self.vomit_pending)):
             return
+        self.drop_rest_remaining = 0.0
         self.stop_interacting(keep_toy=self.auto_meow_pending)
         super().request_action(name)
 
     def request_sleep(self):
         if self.dead or (self.game_ready and self.vomit_pending):
             return
+        self.drop_rest_remaining = 0.0
         self.stop_interacting()
         if self.game_ready:
             if not self.paused:
@@ -264,6 +270,8 @@ class GameCat(SicknessMixin, Cat):
             self.die()
             return
         self.save_elapsed += active_dt
+        if self.dragging:
+            return
         if self.paused:
             self.stop_interacting()
         self.update_play_toy(active_dt)
@@ -273,7 +281,16 @@ class GameCat(SicknessMixin, Cat):
             pass
         elif self.paused:
             self.advance_paused(visual_dt)
+        elif self.drop_rest_remaining > 0 and not self.food_available():
+            self.drop_rest_remaining = max(0.0, self.drop_rest_remaining - active_dt)
+            if self.state != 'idle':
+                self.enter_state('idle', float('inf'))
+            self.animation_time += visual_dt
+            self.idle_animation.advance(visual_dt, True)
+            self.schedule.advance(active_dt)
+            self.schedule.record('idle', active_dt, self.needs.fullness, self.needs.attention)
         else:
+            self.drop_rest_remaining = 0.0
             self.schedule.advance(active_dt)
             if self.post_meal_groom and (self.needs.fullness < 30 - 1e-9
                                         or self.needs.fullness > 110 or self.needs.attention < 50 or self.activity != 'groom'):
@@ -298,6 +315,9 @@ class GameCat(SicknessMixin, Cat):
         if self.dead:
             return
         self.dead = True
+        self.dragging = False
+        self.drag_origin = None
+        self.drop_rest_remaining = 0.0
         self.vomit_pending = self.vomit_emitted = False
         self.vomit_recovery_remaining = self.vomit_delay_elapsed = 0.0
         self.post_meal_groom = False
@@ -459,6 +479,7 @@ class GameCat(SicknessMixin, Cat):
         self.sleep_in = self.groom_in = float('inf')
 
     def set_activity(self, name, duration):
+        self.drop_rest_remaining = 0.0
         self.activity, self.activity_remaining = name, duration
         if name == 'groom':
             self.session_duration, self.session_elapsed = duration, 0.0
@@ -519,6 +540,7 @@ class GameCat(SicknessMixin, Cat):
     def begin_petting(self):
         if self.dead or self.paused or self.vomit_pending:
             return
+        self.drop_rest_remaining = 0.0
         self.playing = False
         self.play_toy.cancel()
         self.pet_held = True
@@ -530,6 +552,7 @@ class GameCat(SicknessMixin, Cat):
     def toggle_play(self):
         if self.dead or self.paused:
             return
+        self.drop_rest_remaining = 0.0
         enabled = self.play_toy.phase == 'hidden'
         self.stop_interacting()
         self.playing = enabled and self.needs.fullness <= 110 and not self.vomit_pending
@@ -649,7 +672,44 @@ class GameCat(SicknessMixin, Cat):
     def mouseReleaseEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
             self.pet_held = False
+            self.drag_origin = None
+            if self.dragging:
+                self.dragging = False
+                self.position_on_desktop()
+                self.enter_state('idle', float('inf'))
+                self.activity = None
+                self.drop_rest_remaining = 180.0
+                self.update()
         super().mouseReleaseEvent(event)
+
+    def position_on_desktop(self):
+        if not self.dragging:
+            super().position_on_desktop()
+
+    def mouseMoveEvent(self, event):
+        if self.drag_origin is None or not event.buttons() & Qt.MouseButton.LeftButton:
+            return
+        if self.dead or self.paused or self.vomit_pending:
+            return
+        cursor = event.globalPosition().toPoint()
+        distance = cursor - self.drag_origin
+        # Allow petting movements, with a larger gesture needed to pick him up.
+        threshold = 80
+        if not self.dragging and distance.x() ** 2 + distance.y() ** 2 < threshold ** 2:
+            return
+        if not self.dragging:
+            self.stop_interacting()
+            self.pending_action = None
+            self.auto_meow_pending = False
+            self.post_meal_groom = False
+            self.activity = None
+            self.dragging = True
+            self.enter_state('idle', float('inf'))
+        position = cursor - self.drag_offset
+        self.position_x = float(position.x())
+        self.move(position)
+        self.update()
+        event.accept()
 
     def build_context_menu(self):
         menu = QMenu(self)
@@ -694,6 +754,8 @@ class GameCat(SicknessMixin, Cat):
             menu.exec(event.globalPosition().toPoint())
             menu.deleteLater()
         elif not self.dead and event.button() == Qt.MouseButton.LeftButton:
+            self.drag_origin = event.globalPosition().toPoint()
+            self.drag_offset = self.drag_origin - self.pos()
             self.begin_petting()
 
 
