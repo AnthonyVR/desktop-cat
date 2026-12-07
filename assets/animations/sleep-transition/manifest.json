@@ -1,0 +1,14 @@
+{
+  "source": "assets/candidates/sleep-v2/review",
+  "frames": 8,
+  "fps": 7,
+  "canvas": [
+    512,
+    512
+  ],
+  "ground_y": 480,
+  "reference_app_height": 440,
+  "playback": "Forward to settle, hold frame 7 asleep, reverse to wake.",
+  "automatic_naps": "First due after 45\u201390 seconds awake; later 60\u2013120 seconds. Begin from seated idle. Sleep 20\u201345 seconds.",
+  "wake": "Click or food; settling completes before reversing."
+}

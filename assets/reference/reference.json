@@ -1,0 +1,30 @@
+{
+  "canvas": [
+    512,
+    512
+  ],
+  "ground_y": 480,
+  "horizontal_anchor": 256,
+  "poses": {
+    "standing-right": {
+      "state": "stop",
+      "frame": 0
+    },
+    "seated-neutral": {
+      "state": "idle",
+      "frame": 0
+    }
+  },
+  "rules": [
+    "Use these exact neutral poses as endpoints; do not regenerate endpoints.",
+    "Keep the camera, anatomy, markings and scale fixed.",
+    "Do not center frames using the bounding box of moving extremities.",
+    "For seated gestures, keep torso, paws and tail stationary.",
+    "Generated output is a candidate until transparency and playback are checked."
+  ],
+  "source_sha256": {
+    "Tuxedo Cat Walk Cycle Sprite Sheet.png": "b18c5fe3547be82ec54a16e83a995d6a0587886034cccdacf0176540a08d5926",
+    "Tuxedo Cat Idle Animation Sprite Sheet.png": "e6a7804e4b2de99ec0c2eab2e163f1fabed95290b46a628bb6bd8a8a3807b911",
+    "Tuxedo Cat Walking to Sitting Sprite Sheet.png": "5f84209617b99b54d3eb30a1d0c641765e47cd04458b7773196879644296b6aa"
+  }
+}

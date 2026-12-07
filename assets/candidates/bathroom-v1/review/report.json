@@ -1,0 +1,198 @@
+{
+  "source": "assets/candidates/bathroom-v1/sheet.png",
+  "frame_count": 16,
+  "duration_seconds": 5.340000000000002,
+  "canvas": [
+    512,
+    512
+  ],
+  "reference_render_height": 440,
+  "reference_ground": 480,
+  "solid_ground": 476,
+  "normalization": "One anatomical scale; fixed tray center; bottom aligned.",
+  "source_transforms": [
+    {
+      "scale": 1.3819444444444444,
+      "offset": [
+        3,
+        20
+      ]
+    },
+    {
+      "scale": 1.3819444444444444,
+      "offset": [
+        3,
+        12
+      ]
+    },
+    {
+      "scale": 1.3819444444444444,
+      "offset": [
+        3,
+        12
+      ]
+    },
+    {
+      "scale": 1.3819444444444444,
+      "offset": [
+        3,
+        12
+      ]
+    },
+    {
+      "scale": 1.3819444444444444,
+      "offset": [
+        3,
+        10
+      ]
+    },
+    {
+      "scale": 1.3819444444444444,
+      "offset": [
+        3,
+        10
+      ]
+    },
+    {
+      "scale": 1.3819444444444444,
+      "offset": [
+        3,
+        10
+      ]
+    },
+    {
+      "scale": 1.3819444444444444,
+      "offset": [
+        3,
+        10
+      ]
+    },
+    {
+      "scale": 1.3819444444444444,
+      "offset": [
+        3,
+        9
+      ]
+    },
+    {
+      "scale": 1.3819444444444444,
+      "offset": [
+        3,
+        9
+      ]
+    },
+    {
+      "scale": 1.3819444444444444,
+      "offset": [
+        3,
+        9
+      ]
+    },
+    {
+      "scale": 1.3819444444444444,
+      "offset": [
+        3,
+        17
+      ]
+    }
+  ],
+  "sequence": [
+    [
+      0,
+      0.12
+    ],
+    [
+      1,
+      0.08
+    ],
+    [
+      2,
+      0.08
+    ],
+    [
+      3,
+      0.14
+    ],
+    [
+      4,
+      0.14
+    ],
+    [
+      5,
+      0.18
+    ],
+    [
+      6,
+      0.8
+    ],
+    [
+      7,
+      0.16
+    ],
+    [
+      6,
+      0.8
+    ],
+    [
+      7,
+      0.16
+    ],
+    [
+      6,
+      0.6
+    ],
+    [
+      8,
+      0.18
+    ],
+    [
+      9,
+      0.2
+    ],
+    [
+      10,
+      0.2
+    ],
+    [
+      11,
+      0.2
+    ],
+    [
+      10,
+      0.2
+    ],
+    [
+      11,
+      0.2
+    ],
+    [
+      10,
+      0.2
+    ],
+    [
+      11,
+      0.2
+    ],
+    [
+      12,
+      0.18
+    ],
+    [
+      13,
+      0.08
+    ],
+    [
+      14,
+      0.08
+    ],
+    [
+      15,
+      0.16
+    ]
+  ],
+  "limitations": [
+    "Entry/exit bridges briefly dissolve the artwork and tray.",
+    "Generated interior frames retain small coat/shape variations.",
+    "Tray is part of the sprite, not a persistent world object."
+  ]
+}

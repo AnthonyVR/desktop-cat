@@ -1,0 +1,31 @@
+{
+  "durations_ms": [
+    180,
+    240,
+    240,
+    260,
+    220,
+    260,
+    280,
+    220,
+    260,
+    240,
+    220,
+    220
+  ],
+  "expulsion_frame": 6,
+  "mouth_position": [
+    431,
+    412
+  ],
+  "ground_position": [
+    431,
+    480
+  ],
+  "facing": "right",
+  "canvas": [
+    512,
+    512
+  ],
+  "loop": false
+}

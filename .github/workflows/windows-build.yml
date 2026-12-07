@@ -1,0 +1,54 @@
+name: Build Windows app
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: packaging/requirements-build.txt
+      - name: Install build dependencies
+        run: python -m pip install -r packaging/requirements-build.txt
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -q
+      - name: Build standalone app
+        run: python -m PyInstaller --noconfirm --clean DesktopCat.spec
+      - name: Test packaged EXE away from the source directory
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path 'dist/DesktopCat/DesktopCat.exe').Path
+          $report = Join-Path $env:RUNNER_TEMP 'desktop-cat-smoke.json'
+          $process = Start-Process -FilePath $exe -ArgumentList @('--smoke-test-report', "`"$report`"") -WorkingDirectory $env:RUNNER_TEMP -PassThru
+          if (-not $process.WaitForExit(60000)) {
+            $process.Kill()
+            throw 'Packaged app timed out'
+          }
+          if ($process.ExitCode -ne 0) { throw "Packaged app exited with $($process.ExitCode)" }
+          $result = Get-Content $report -Raw | ConvertFrom-Json
+          if (-not $result.ok) { throw $result.error }
+          Get-Content $report
+      - name: Create downloadable ZIP
+        run: python scripts/package_windows_exe.py
+      - name: Upload Windows download
+        uses: actions/upload-artifact@v4
+        with:
+          name: DesktopCat-Windows
+          path: |
+            dist/DesktopCat-Windows.zip
+            dist/DesktopCat-Windows.zip.sha256
+          if-no-files-found: error
+          retention-days: 30

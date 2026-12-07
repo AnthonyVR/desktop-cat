@@ -1,0 +1,31 @@
+DESKTOP CAT - WINDOWS
+
+1. Right-click the ZIP and choose Extract All.
+2. Open DesktopCat and double-click DesktopCat.exe.
+
+No Python installation, setup script or GitHub account is needed.
+Keep DesktopCat.exe and its _internal folder together. Only run one copy.
+
+Right-click the cat for happiness, Pet, Play, Feed and Exit.
+Hold the left mouse button to pet him. Play and Feed release the toy or food
+at your cursor's position after three seconds. Hover over the paws for a
+happiness percentage. Needs are saved automatically and on Exit.
+Time while the app is closed is paused. Fullness reaching zero causes death.
+
+UPDATING
+Choose Exit before updating. Extract the new ZIP into a fresh folder and
+launch its DesktopCat.exe. Your saved cat lives in your Windows user profile,
+not the app folder, so replacing the app does not reset him. Update any
+shortcuts if you change the app's location. There is no auto-updater yet.
+
+AUTOSTART
+Create a shortcut to DesktopCat.exe. Press Windows+R, type shell:startup,
+and move the shortcut into that folder. Remove it to disable autostart.
+
+DEBUG MODE
+For diagnostic stats and animation controls, create a shortcut to the EXE
+and add a space followed by --debug at the end of its Target field, after
+any closing quote. This uses the same saved cat; Die (debug) is permanent.
+
+This build is unsigned. If Windows blocks it, record the exact message and
+contact the person who sent it. Do not disable your security protection.

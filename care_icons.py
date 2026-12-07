@@ -1,0 +1,63 @@
+"""Small vector-drawn menu icons, independent of emoji/font availability."""
+from PySide6.QtCore import Qt, QRectF, QPointF
+from PySide6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap
+
+
+def care_icon(kind):
+    pixmap = QPixmap(48, 48)
+    pixmap.setDevicePixelRatio(2)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.setPen(QPen(QColor('#574e48'), 1.2, Qt.PenStyle.SolidLine,
+                        Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+    if kind == 'play':
+        painter.setBrush(QColor('#53beba'))
+        painter.drawEllipse(QRectF(3, 3, 18, 18))
+        painter.save()
+        clip = QPainterPath()
+        clip.addEllipse(QRectF(3, 3, 18, 18))
+        painter.setClipPath(clip)
+        painter.setPen(QPen(QColor('#ffe19b'), 4))
+        painter.drawLine(QPointF(5, 2), QPointF(19, 22))
+        painter.restore()
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor('#ffffff'))
+        painter.drawEllipse(QRectF(6, 6, 3, 2))
+    elif kind == 'feed':
+        painter.setBrush(QColor('#ae7445'))
+        for x, y in ((6, 9), (10, 7), (14, 8), (17, 10)):
+            painter.drawEllipse(QRectF(x, y, 4, 4))
+        bowl = QPainterPath()
+        bowl.moveTo(3, 12)
+        bowl.lineTo(21, 12)
+        bowl.lineTo(18, 20)
+        bowl.lineTo(6, 20)
+        bowl.closeSubpath()
+        painter.setBrush(QColor('#78bad5'))
+        painter.drawPath(bowl)
+        painter.setPen(QPen(QColor('#e5f5fb'), 1.5))
+        painter.drawLine(QPointF(5, 13), QPointF(19, 13))
+    else:
+        hand = QPainterPath()
+        hand.moveTo(8, 20)
+        hand.cubicTo(5, 18, 3, 14, 4, 13)
+        hand.cubicTo(5, 12, 6, 14, 8, 15)
+        hand.lineTo(8, 6)
+        hand.cubicTo(8, 3, 11, 3, 11, 6)
+        hand.lineTo(11, 11)
+        hand.lineTo(11, 4)
+        hand.cubicTo(11, 1, 14, 1, 14, 4)
+        hand.lineTo(14, 11)
+        hand.lineTo(14, 6)
+        hand.cubicTo(14, 3, 17, 3, 17, 6)
+        hand.lineTo(17, 12)
+        hand.lineTo(17, 9)
+        hand.cubicTo(17, 6, 20, 6, 20, 9)
+        hand.lineTo(20, 15)
+        hand.cubicTo(20, 18, 18, 20, 17, 21)
+        hand.closeSubpath()
+        painter.setBrush(QColor('#f0c39b'))
+        painter.drawPath(hand)
+    painter.end()
+    return QIcon(pixmap)

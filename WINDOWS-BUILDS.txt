@@ -1,0 +1,41 @@
+AUTOMATED WINDOWS BUILDS
+
+Repository: https://github.com/AnthonyVR/desktop-cat
+Workflow: .github/workflows/windows-build.yml
+
+Each push to main or master builds on a Windows runner. You can also use
+GitHub > Actions > Build Windows app > Run workflow without changing code.
+The workflow installs the pinned build dependencies, runs the test suite,
+builds DesktopCat.exe, and launches the EXE from outside the source folder
+using a temporary save. It then uploads the standalone ZIP and SHA-256 hash.
+
+GET THE DOWNLOAD
+1. Open the repository's Actions tab.
+2. Select the latest successful Build Windows app run.
+3. Under Artifacts, download DesktopCat-Windows.
+4. Extract that artifact download. Send the contained DesktopCat-Windows.zip
+   to the recipient. They need no GitHub account or Python installation.
+5. The recipient extracts it and runs DesktopCat/DesktopCat.exe.
+
+Artifacts are retained for 30 days; keep a copy of versions you distribute.
+No automatic publication or client auto-update is configured.
+The folder contains supporting files: send the complete ZIP, not the EXE alone.
+The package is unsigned; Smart App Control may still block it.
+The automated offscreen test does not replace checking taskbar alignment,
+transparency and interaction on a real Windows desktop.
+
+FUTURE CHANGES
+Commit and push the source and any new assets to main; the build runs again.
+Runtime animations and props under assets/animations and assets/props are
+collected automatically. New root-level sprite sheets must be added to
+DesktopCat.spec. Dependencies used in builds are in
+packaging/requirements-build.txt; update intentionally and test.
+
+LOCAL WINDOWS BUILD (optional)
+  py -3.13 -m venv .venv
+  .venv\Scripts\python -m pip install -r packaging\requirements-build.txt
+  .venv\Scripts\python -m PyInstaller --noconfirm --clean DesktopCat.spec
+  .venv\Scripts\python scripts\package_windows_exe.py
+
+Result: dist/DesktopCat-Windows.zip. The existing build_windows_zip.py creates
+a source ZIP requiring Python; it is a separate, older distribution method.

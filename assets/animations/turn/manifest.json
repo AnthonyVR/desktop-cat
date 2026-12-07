@@ -1,0 +1,88 @@
+{
+  "name": "turn",
+  "canvas": [
+    512,
+    512
+  ],
+  "ground_y": 480,
+  "app_reference_height": 440,
+  "frame_count": 8,
+  "fps": 10,
+  "duration_seconds": 0.8,
+  "loop": false,
+  "start_pose": "standing-right",
+  "end_pose": "standing-left",
+  "endpoints": "exact approved standing-right and its horizontal mirror",
+  "direction": "Frames are right-to-left. Mirror the whole sequence for left-to-right.",
+  "playback": "Freeze movement and starting direction throughout; flip direction only after frame 7 completes.",
+  "source": "assets/candidates/turn-v1/sheet.png",
+  "prompt": "assets/candidates/turn-v1/prompt.txt",
+  "rebuild": "python scripts/build_turn_assets.py",
+  "normalization": "One uniform scale, ground baseline, torso-band anchor; no per-frame resizing.",
+  "transforms": [
+    {
+      "scale": 1.0337662337662337,
+      "offset": [
+        3,
+        50
+      ],
+      "torso_pivot": 224.0
+    },
+    {
+      "scale": 1.0337662337662337,
+      "offset": [
+        -2,
+        50
+      ],
+      "torso_pivot": 231.0
+    },
+    {
+      "scale": 1.0337662337662337,
+      "offset": [
+        2,
+        49
+      ],
+      "torso_pivot": 233.75
+    },
+    {
+      "scale": 1.0337662337662337,
+      "offset": [
+        16,
+        48
+      ],
+      "torso_pivot": 228.0
+    },
+    {
+      "scale": 1.0337662337662337,
+      "offset": [
+        18,
+        48
+      ],
+      "torso_pivot": 234.5
+    },
+    {
+      "scale": 1.0337662337662337,
+      "offset": [
+        21,
+        47
+      ],
+      "torso_pivot": 239.5
+    },
+    {
+      "scale": 1.0337662337662337,
+      "offset": [
+        36,
+        47
+      ],
+      "torso_pivot": 231.0
+    },
+    {
+      "scale": 1.0337662337662337,
+      "offset": [
+        44,
+        50
+      ],
+      "torso_pivot": 225.75
+    }
+  ]
+}

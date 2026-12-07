@@ -1,0 +1,75 @@
+DESKTOP CAT - WINDOWS V1
+
+FIRST-TIME SETUP
+
+1. Install Python on your Windows 10/11 computer:
+   https://www.python.org/downloads/windows/
+   Use the official Python install manager and install a regular Python 3
+   runtime (3.13 is a suitable choice). If needed, open Terminal and run:
+     py install 3.13
+   If Python is already installed, you can skip this step.
+
+2. Right-click the DesktopCat-Windows-v1.zip file and choose Extract All.
+   Put the extracted DesktopCat folder somewhere you want to keep it,
+   such as Documents. Open that folder.
+   Do not run the scripts from inside the ZIP.
+
+3. Double-click SETUP.bat.
+   Internet is needed to download PySide6. Wait for "Setup finished".
+   You only need to do this once. Administrator access is not needed for
+   the project setup. The dependencies are installed inside its .venv folder.
+
+4. Double-click START CAT.bat.
+   The cat appears on your primary screen, near the taskbar.
+   You can minimize the terminal window that stays open while he runs.
+   To quit properly, right-click the cat and choose Exit.
+
+EVERYDAY USE
+
+Double-click START CAT.bat. No internet is needed after setup.
+Only start one copy at a time.
+
+Right-click the cat:
+- Happiness: five paws; hover to see the percentage.
+- Pet: play a petting reaction, or left-click and hold the cat to pet him.
+- Play: move the ball with your cursor; it drops automatically after 3 seconds.
+- Feed: move the cursor where you want the bowl; it appears on the ground
+  below the cursor after 3 seconds.
+- Exit: save and close.
+
+The cat saves automatically and on Exit. This Windows computer starts with
+its own cat; no personal Linux save is included. Closed-app time is paused.
+Avoid letting fullness reach zero: death is permanent in the normal game.
+
+TESTING / TROUBLESHOOTING
+
+Use START DEBUG.bat for the detailed stats, animation controls and startup
+messages. It uses the SAME cat and save as normal mode.
+"Die (debug)" really kills and saves that cat; it is not just a preview.
+
+If setup fails, copy the error text from the setup window.
+If the cat fails to start, use START DEBUG.bat and copy the error text.
+Keep all included files and folders together. If you move the folder after
+setup, run SETUP.bat again (or extract a fresh copy and run setup there).
+
+Quick Windows checks:
+- Transparent background, cat above other windows and aligned to the taskbar.
+- Right-click menu, Pet, Play and Feed all work.
+- Exit and relaunch: the cat remembers his needs.
+
+This is the Python source distribution, not a standalone EXE installer.
+The archive was checked on Linux; testing on actual Windows is still needed.
+
+START AUTOMATICALLY WHEN YOU SIGN IN (OPTIONAL)
+
+After setup works:
+1. Right-click START CAT.bat and choose Create shortcut (on Windows 11,
+   you may need Show more options first).
+2. Press Windows+R, type shell:startup, and press Enter.
+3. Move the SHORTCUT into that Startup folder. Keep START CAT.bat and the
+   project in their original folder.
+4. Optional: open the shortcut's Properties and set Run to Minimized.
+
+The cat starts at your next sign-in. Do not also start him manually.
+To turn autostart off, delete that shortcut from the Startup folder.
+Source: https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows

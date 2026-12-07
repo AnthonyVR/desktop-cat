@@ -1,0 +1,4 @@
+# Deliberate versions: update these when upgrading the release toolchain.
+PySide6==6.12.1
+PyInstaller==6.22.3
+Pillow>=11,<13
