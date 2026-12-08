@@ -50,37 +50,59 @@ class DraggingTests(unittest.TestCase):
         self.assertFalse(self.cat.dragging)
         self.assertTrue(self.cat.pet_held)
         self.mouse(QEvent.Type.MouseButtonRelease, QPointF(3, 3))
-        self.assertEqual(self.cat.drop_rest_remaining, 0)
+        self.assertIsNone(self.cat.drag_resume)
 
-    def test_drop_sits_for_three_minutes_then_resumes(self):
+    def test_drop_preserves_sleep_and_remaining_nap(self):
+        self.cat.set_activity('sleep', 900)
+        self.cat.enter_state('sleep', 900)
         attention = self.cat.needs.attention
         self.drag_and_drop()
         self.assertFalse(self.cat.pet_reward_active)
         self.assertLessEqual(self.cat.needs.attention, attention)
         ground = QApplication.primaryScreen().availableGeometry().bottom() + 1
         self.assertEqual(self.cat.y() + self.cat.height(), ground)
-        location = self.cat.pos()
-        for _ in range(179):
-            self.cat.advance(1)
-        self.assertEqual(self.cat.state, 'idle')
-        self.assertEqual(self.cat.pos(), location)
-        self.assertAlmostEqual(self.cat.drop_rest_remaining, 1)
+        self.assertEqual(self.cat.state, 'sleep')
+        self.assertEqual(self.cat.activity, 'sleep')
+        self.assertAlmostEqual(self.cat.activity_remaining, 900)
         self.cat.advance(1)
-        self.cat.advance(.02)
-        self.assertEqual(self.cat.drop_rest_remaining, 0)
-        self.assertIsNotNone(self.cat.activity)
+        self.assertEqual(self.cat.state, 'sleep')
+        self.assertAlmostEqual(self.cat.activity_remaining, 899)
 
-    def test_pause_does_not_spend_seated_time(self):
-        self.drag_and_drop()
-        self.cat.activity_clock.paused = True
-        self.cat.advance(20)
-        self.assertEqual(self.cat.drop_rest_remaining, 180)
-        self.cat.activity_clock.paused = False
-        self.cat.advance(1)
-        self.assertEqual(self.cat.state, 'idle')
-        self.assertEqual(self.cat.drop_rest_remaining, 179)
+    def test_slow_drag_restores_sleep_after_initial_pet_wake(self):
+        p = self.cat
+        p.set_activity('sleep', 900)
+        p.enter_state('sleep', 900)
+        self.mouse(QEvent.Type.MouseButtonPress)
+        p.advance(.3)
+        self.assertNotEqual(p.state, 'sleep')
+        self.mouse(QEvent.Type.MouseMove, QPointF(100, -100))
+        self.assertEqual(p.state, 'sleep')
+        self.assertEqual(p.activity_remaining, 900)
+        self.mouse(QEvent.Type.MouseButtonRelease, QPointF(100, -100))
+        p.advance(.02)
+        self.assertEqual(p.state, 'sleep')
 
-    def test_new_play_request_ends_seated_wait(self):
+    def test_walk_and_groom_keep_their_session(self):
+        p = self.cat
+        for state in ('walk', 'groom'):
+            p.set_activity(state, 15)
+            p.enter_state(state, 15)
+            p.animation_time = .2
+            p.frame_index = 2
+            self.drag_and_drop()
+            self.assertEqual(p.state, state)
+            self.assertEqual(p.activity, state)
+            self.assertEqual(p.activity_remaining, 15)
+            self.assertEqual(p.animation_time, .2)
+            self.assertEqual(p.frame_index, 2)
+            p.advance(.1)
+            self.assertEqual(p.state, state)
+
+    def test_dragging_does_not_eat_away_from_the_bowl(self):
+        p = self.cat
+        p.drop_food(300)
+        p.enter_state('eat', 3)
+        amount = p.food.amount
         self.drag_and_drop()
-        self.cat.toggle_play()
-        self.assertEqual(self.cat.drop_rest_remaining, 0)
+        self.assertIn(p.state, ('walk_to_food', 'turn'))
+        self.assertEqual(p.food.amount, amount)

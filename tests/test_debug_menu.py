@@ -25,7 +25,7 @@ class DebugMenuTests(unittest.TestCase):
             p.dead = True
             menu = p.build_context_menu()
             labels = [a.text() for a in menu.actions() if not a.isSeparator()]
-            self.assertEqual(labels, ['Dead', 'Exit'])
+            self.assertEqual(labels, ['Dead', 'Age: 1 day', 'Exit'])
             menu.deleteLater()
             p.close()
 

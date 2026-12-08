@@ -56,13 +56,17 @@ class PlayToy(QWidget):
         self.phase = 'hidden'
         self.hide()
 
+    @property
+    def ground_offset(self):
+        return self.height() / 2
+
     def advance(self, dt, position):
         if self.phase == 'hidden':
             return
         # Match the cat's current primary-screen/taskbar positioning.
         area = QApplication.primaryScreen().availableGeometry()
         radius = self.width() / 2
-        ground = area.bottom() + 1 - radius
+        ground = area.bottom() + 1 - self.ground_offset
         dt = max(0.0, dt)
         if self.phase == 'aiming':
             self.center_x = max(area.left() + radius,
@@ -91,5 +95,38 @@ class PlayToy(QWidget):
         painter.drawPixmap(0, 0, self.sprite)
         if self.phase == 'aiming':
             painter.setPen(QPen(QColor('#f6c15f'), 1.5))
-            painter.drawArc(QRectF(1, 1, 26, 26), 90 * 16,
+            painter.drawArc(QRectF(1, 1, self.width() - 2, self.height() - 2), 90 * 16,
                             round(-360 * 16 * self.remaining / self.RELEASE_DELAY))
+
+
+class BowlDropPreview(PlayToy):
+    """Use the same countdown and falling motion for a full food bowl."""
+
+    def __init__(self, food):
+        super().__init__()
+        self.food = food
+        self.setWindowTitle('Desktop Cat — place food')
+        side = max(food.width(), food.height()) + 8
+        self.resize(side, side)
+        self.sprite = QPixmap(side * 2, side * 2)
+        self.sprite.setDevicePixelRatio(2)
+        self.sprite.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(self.sprite)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        sprite = food.sprites[0]
+        self.bowl_height = food.width() * sprite.height() / sprite.width()
+        self.bowl_rect = QRectF((side - food.width()) / 2, (side - self.bowl_height) / 2,
+                               food.width(), self.bowl_height)
+        painter.drawPixmap(self.bowl_rect, sprite, QRectF(sprite.rect()))
+        painter.end()
+
+    @property
+    def ground_offset(self):
+        return self.bowl_height / 2
+
+    def advance(self, dt, position):
+        area = QApplication.primaryScreen().availableGeometry()
+        margin = self.food.cat.mouth_offset(1)
+        left, right = area.left() + margin, area.right() + 1 - margin
+        x = max(left, min(right, position[0])) if left <= right else area.center().x()
+        super().advance(dt, (x, position[1]))

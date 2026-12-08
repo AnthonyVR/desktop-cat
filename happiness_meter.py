@@ -1,6 +1,6 @@
 """A theme-aware, partially filled paw rating for the context menu."""
 from PySide6.QtCore import QRectF, Qt, QTimer
-from PySide6.QtGui import QColor, QPainter, QPainterPath, QPalette
+from PySide6.QtGui import QColor, QPainter, QPainterPath, QPalette, QPen
 from PySide6.QtWidgets import QWidget, QWidgetAction, QSizePolicy
 
 
@@ -60,5 +60,51 @@ class HappinessMeter(QWidget):
 def add_happiness_meter(menu, needs):
     action = QWidgetAction(menu)
     action.setDefaultWidget(HappinessMeter(needs, menu))
+    menu.addAction(action)
+    return action
+
+
+class AgeDisplay(QWidget):
+    """A quiet, single-line age display beneath the happiness paws."""
+
+    def __init__(self, days, parent=None):
+        super().__init__(parent)
+        self.days = days
+        self.value = f'{days} {"day" if days == 1 else "days"}'
+        self.setMinimumWidth(180)
+        self.setFixedHeight(26)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.setAccessibleName('Age')
+        self.setAccessibleDescription(self.value + ' old, counting active calendar days')
+        self.setToolTip('Counts days with active play. Days spent closed or entirely paused do not count.')
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        palette = self.palette()
+        painter.setPen(palette.color(QPalette.ColorRole.WindowText))
+        label = f'Age: {self.value}'
+        text_width = painter.fontMetrics().horizontalAdvance(label)
+        left = (self.width() - text_width - 21) / 2
+        accent = palette.color(QPalette.ColorRole.WindowText)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(QPen(accent, 1.3))
+        x, y = left, 7
+        painter.drawRoundedRect(QRectF(x, y, 13, 12), 2, 2)
+        painter.drawLine(QRectF(x, y + 4, 13, 0).topLeft(), QRectF(x, y + 4, 13, 0).topRight())
+        for offset in (3, 10):
+            painter.drawLine(round(x + offset), round(y - 2), round(x + offset), round(y + 2))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(accent)
+        painter.drawRoundedRect(QRectF(x + 4.5, y + 6.5, 3, 3), .7, .7)
+        painter.setPen(accent)
+        painter.drawText(QRectF(left + 21, 0, text_width, self.height()),
+                         Qt.AlignmentFlag.AlignCenter, label)
+
+
+def add_age_display(menu, days):
+    action = QWidgetAction(menu)
+    action.setText(f'Age: {days} {"day" if days == 1 else "days"}')
+    action.setDefaultWidget(AgeDisplay(days, menu))
     menu.addAction(action)
     return action

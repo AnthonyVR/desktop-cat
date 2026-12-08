@@ -307,6 +307,7 @@ class Cat(QWidget):
         left, right = area.left() + margin, area.right() + 1 - margin
         self.food_x = max(left, min(right, x)) if left <= right else area.center().x()
         self.food.amount = 1.0
+        self.meal_end_amount = 0.0
         self.food.show()
         # Position after mapping, so initial window-manager placement cannot
         # replace our ground coordinates. Raising does not activate the window.
@@ -483,17 +484,19 @@ class Cat(QWidget):
                 if self.state == 'lower_head':
                     self.enter_state('eat', EAT_DURATION)
                 else:
-                    self.food_x = None
+                    if self.food.amount <= 0:
+                        self.food_x = None
                     self.enter_state('walk', random.uniform(5, 12))
                     if self.pending_food_x is not None:
                         target, self.pending_food_x = self.pending_food_x, None
                         self.drop_food(target)
         elif self.state == 'eat':
             self.frame_index = int(self.animation_time * 8) % len(self.eat_frames)
-            self.food.amount = max(0, self.state_remaining / EAT_DURATION)
+            self.food.amount = max(0, getattr(self, 'meal_end_amount', 0) + max(0, self.state_remaining) / EAT_DURATION)
             self.food.update()
             if self.state_remaining <= 0:
-                self.food.hide()
+                if self.food.amount <= 0:
+                    self.food.hide()
                 self.enter_state('raise_head', EAT_TRANSITION_DURATION)
                 self.frame_index = 5
         elif self.state == 'walk':

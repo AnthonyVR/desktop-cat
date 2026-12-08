@@ -18,7 +18,7 @@ class HappinessTests(unittest.TestCase):
                                           (70,50,58.333333), (95,50,65.517241),
                                           (70,75,72.413793), (100,5,9.523810)):
             self.assertAlmostEqual(Needs(food, attention=attention).happiness, expected, places=5)
-        for fullness, comfort in ((100,100),(105,65),(110,100/3),(120,25),
+        for fullness, comfort in ((100,100),(105,94),(100+25/3,90),(110,100/3),(120,25),
                                    (130,20),(140,17.5),(150,15),(175,15)):
             self.assertAlmostEqual(food_comfort(fullness), comfort)
         n = Needs(70, attention=50)
@@ -44,7 +44,7 @@ class HappinessTests(unittest.TestCase):
             if step > 1100:
                 self.assertLess(value, 50)
             previous = value
-        for boundary in (100, 105, 110, 120, 130, 150):
+        for boundary in (100, 100+25/3, 110, 120, 130, 150):
             self.assertAlmostEqual(food_comfort(boundary - 1e-7),
                                    food_comfort(boundary + 1e-7), places=5)
 

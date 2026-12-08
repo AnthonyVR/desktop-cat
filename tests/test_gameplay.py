@@ -79,8 +79,9 @@ class GameplayTests(unittest.TestCase):
                 restored.close()
                 p.store = None
         self.until(lambda: p.state == 'raise_head')
-        self.assertGreater(p.needs.fullness, 174)
-        self.assertLessEqual(p.needs.fullness, 175)
+        self.assertGreater(p.needs.fullness, 157)
+        self.assertLessEqual(p.needs.fullness, 150 + 25 / 3)
+        self.assertAlmostEqual(p.food.amount, 2 / 3)
 
     def test_refused_food_stays_visible_without_interrupting_routine(self):
         p = self.pet

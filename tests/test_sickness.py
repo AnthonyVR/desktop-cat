@@ -30,14 +30,14 @@ class SicknessTests(unittest.TestCase):
 
     def test_strict_threshold_subtracts_fifteen_and_stops_below_threshold(self):
         p = self.pet
-        p.needs.fullness = 130
-        p.advance(.02)
+        p.needs.fullness = 120
+        p.advance(11)
         self.assertFalse(p.vomit_pending)
-        p.needs.fullness = 130.01
+        p.needs.fullness = 120.01
         self.until(lambda: p.state == 'vomit')
         self.assertEqual(len(p.puddles), 0)
         self.until(lambda: bool(p.puddles))
-        self.assertAlmostEqual(p.needs.fullness, 115.01)
+        self.assertAlmostEqual(p.needs.fullness, 105.01)
         self.until(lambda: not p.vomit_pending)
         for _ in range(1000):
             p.advance(.02)
@@ -48,18 +48,19 @@ class SicknessTests(unittest.TestCase):
         p.needs.fullness = 129
         p.drop_food(500)
         self.until(lambda: p.state == 'eat')
-        while p.food_x is not None:
+        while p.state in ('eat', 'raise_head'):
             p.advance(.02)
             self.assertFalse(p.vomit_pending)
         for _ in range(450):
             p.advance(.02)
             self.assertFalse(p.vomit_pending)
-        self.assertAlmostEqual(p.needs.fullness, 154)
+        self.assertAlmostEqual(p.needs.fullness, 129 + 25 / 3)
         self.until(lambda: p.state == 'vomit')
-        self.assertEqual(p.food.amount, 0)
+        self.assertAlmostEqual(p.food.amount, 2 / 3)
         self.until(lambda: not p.vomit_pending)
-        self.assertIsNone(p.food_x)
-        self.assertAlmostEqual(p.needs.fullness, 139)
+        self.assertIsNotNone(p.food_x)
+        self.assertTrue(p.food.isVisible())
+        self.assertAlmostEqual(p.needs.fullness, 129 + 25 / 3 - 15)
 
     def test_delay_pauses_persists_and_resets_below_threshold(self):
         p = self.pet
@@ -80,7 +81,7 @@ class SicknessTests(unittest.TestCase):
             finally:
                 restored.close()
         p.activity_clock.paused = False
-        p.needs.fullness = 130
+        p.needs.fullness = 120
         p.advance(.1)
         self.assertEqual(p.vomit_delay_elapsed, 0)
 

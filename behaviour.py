@@ -1,5 +1,6 @@
 """Gameplay rules independent of Qt; times are unpaused seconds."""
 from dataclasses import dataclass
+from datetime import date
 import json
 import math
 import random
@@ -24,7 +25,7 @@ BOWL_POINTS = 25
 
 def food_comfort(fullness):
     """Comfort rises to a full stomach, then falls with overfeeding."""
-    points = ((0, 0), (100, 100), (105, 65), (110, 100 / 3),
+    points = ((0, 0), (100, 100), (100 + 25 / 3, 90), (110, 100 / 3),
               (120, 25), (130, 20), (150, 15))
     fullness = max(0, fullness)
     for (lo, a), (hi, b) in zip(points, points[1:]):
@@ -257,6 +258,12 @@ class SaveStore:
             data = json.loads(self.path.read_text())
             if data['version'] not in (1, 2):
                 raise ValueError('Unsupported save version')
+            active_dates = data.get('active_dates', [])
+            if not isinstance(active_dates, list):
+                raise ValueError('Invalid active dates')
+            for day in active_dates:
+                if not isinstance(day, str) or date.fromisoformat(day).isoformat() != day:
+                    raise ValueError('Invalid active date')
             needs = data['needs']
             puddles = data.get('puddles', [])
             if not isinstance(puddles, list):
@@ -284,7 +291,11 @@ class SaveStore:
             if data['activity'] not in (*DURATIONS, None):
                 raise ValueError('Unknown activity')
             finite_number(data['remaining'])
+            finite_number(data.get('bathroom_remaining', 0), 0, 4 * 3600)
             finite_number(data['food_amount'], 0, 1)
+            finite_number(data.get('meal_end_amount', 0), 0, data['food_amount'])
+            if type(data.get('food_waiting', False)) is not bool:
+                raise ValueError('Invalid leftover food flag')
             for key in ('food_x', 'pending_food_x'):
                 if data[key] is not None:
                     finite_number(data[key], -1000000, 1000000)

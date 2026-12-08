@@ -12,8 +12,29 @@ Use python cat.py --debug for detailed stats and animation controls.
 
 Hold the left mouse button to pet him; smaller stroking movements are tolerated.
 To pick him up, move at least 80 pixels away from the initial press.
-Release to place him on the ground below the pointer. He sits there for three
-active minutes before resuming his routine. Care actions can interrupt this wait,
-and sickness/death still take priority. Inactive time does not count toward it.
+Release to place him on the ground below the pointer. He keeps his previous pose
+while carried and resumes that activity when dropped (including his remaining nap).
+If moved away from food, he returns to the bowl before continuing to eat.
+Feed shows a bowl at the cursor with a three-second countdown ring, then drops it
+to the ground. The cat can approach and eat it after it lands.
+Hide sends him running off the right edge, leaving part of his head and seated body
+visible. Click that part or right-click and choose Show cat to bring him back. Hunger and attention keep
+decreasing during active time; the existing mouse-inactivity pause still applies.
+Food and mess stay saved and reappear when he returns. If he dies while hidden,
+he reappears on-screen. Restarting the app also makes him visible again.
+Age in the right-click menu counts distinct local calendar days with active play.
+The first launch counts as day one; same-day restarts do not add another day.
+Closed-app days and days spent entirely paused do not count. Hidden active time
+does count, and age stops at death. Existing saves begin counting from this update.
+He uses the litter tray every 2–4 active hours, waiting until he is free without
+interrupting sleep, meals or play. The timer survives restarts and pauses with the game.
+
+A bowl adds 25 fullness points if eaten completely. When offered at 100% fullness
+or above, he eats only one-third (about 8.3 points), leaving the rest visible.
+He returns below 100% for another portion of up to one-third of a full bowl.
+Leftovers and the remaining portion survive restarting the app.
+One extra portion at 100% leaves happiness around 95% if attention is also 100%.
+Sickness still begins above 110%. Vomiting begins above 120%, after the existing
+delay, removes 15 fullness points, and retains the short walk between episodes.
 
 The Windows app is unsigned; Smart App Control may block it.
