@@ -24,8 +24,8 @@ BOWL_POINTS = 25
 
 
 def food_comfort(fullness):
-    """Comfort rises to a full stomach, then falls with overfeeding."""
-    points = ((0, 0), (100, 100), (100 + 25 / 3, 90), (110, 100 / 3),
+    """Comfort peaks across the comfortable 90–110% fullness range."""
+    points = ((0, 0), (90, 100), (110, 100),
               (120, 25), (130, 20), (150, 15))
     fullness = max(0, fullness)
     for (lo, a), (hi, b) in zip(points, points[1:]):
@@ -39,7 +39,7 @@ def hunger_band(fullness):
 
 
 def nap_duration(fullness, rng=None):
-    if fullness > 110:
+    if fullness > 120:
         return None
     for lower, shortest, longest in NAP_RANGES:
         if fullness >= lower:
@@ -48,9 +48,9 @@ def nap_duration(fullness, rng=None):
 
 
 def activity_shares(fullness, attention=100):
-    sleep = 0 if fullness > 110 else next(
+    sleep = 0 if fullness > 120 else next(
         share for lower, share in SLEEP_SHARES if fullness >= lower)
-    groom = .10 if 40 <= fullness <= 110 and attention >= 50 else 0
+    groom = .10 if 40 <= fullness <= 120 and attention >= 50 else 0
     # Preserve the previous walk:sit ratio in the remaining awake time.
     walk_fraction = .4 if fullness >= 40 else 5 / 6 if fullness >= 20 else .9
     rest = 1 - sleep - groom
@@ -59,11 +59,11 @@ def activity_shares(fullness, attention=100):
 
 
 def meow_rate(fullness):
-    if fullness > 130:
+    if fullness > 140:
         return 60
-    if fullness > 120:
+    if fullness > 130:
         return 30
-    if fullness > 110:
+    if fullness > 120:
         return 12
     if fullness > 60:
         return 0
@@ -109,7 +109,7 @@ class Needs:
         if food_rate is None or attention_rate is None:
             return None
         # Pick the strongest cause, never add rates. Only sickness uses jitter.
-        if f > 110 and food_rate > attention_rate:
+        if f > 120 and food_rate > attention_rate:
             return max(attention_rate, food_rate / self.sickness_meow_factor)
         return max(food_rate, attention_rate)
 
@@ -121,7 +121,7 @@ class Needs:
             a = self.attention
             rate = self.vocal_rate(max(0, f - 1e-9), max(0, a - 1e-9))
             span = min(seconds,
-                       time_to_lower_band(f, (0, 5, 10, 20, 30, 40, 50, 60, 110, 120, 130), HUNGER_PER_SECOND),
+                       time_to_lower_band(f, (0, 5, 10, 20, 30, 40, 50, 60, 120, 130, 140), HUNGER_PER_SECOND),
                        time_to_lower_band(a, (0, 5, 10, 20, 30, 40, 50, 60, 70), ATTENTION_PER_SECOND))
             if rate == 0:
                 self.meow_progress = 0
@@ -148,7 +148,7 @@ class Needs:
 
     def acknowledge_meow(self, rng=None):
         self.meow_progress = 0
-        if self.fullness > 110:
+        if self.fullness > 120:
             self.sickness_meow_factor = (rng or random).uniform(.8, 1.2)
 
 

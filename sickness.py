@@ -88,7 +88,7 @@ class SicknessMixin:
                 self.food_x, self.pending_food_x = food_x, pending_food
             return True
         if not self.vomit_pending:
-            if self.needs.fullness <= 120 or self.state in ('lower_head', 'eat', 'raise_head'):
+            if self.needs.fullness <= 130 or self.state in ('lower_head', 'eat', 'raise_head'):
                 self.vomit_delay_elapsed = 0.0
             else:
                 self.vomit_delay_elapsed = min(VOMIT_DELAY_SECONDS, self.vomit_delay_elapsed + active_dt)

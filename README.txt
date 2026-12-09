@@ -33,8 +33,9 @@ A bowl adds 25 fullness points if eaten completely. When offered at 100% fullnes
 or above, he eats only one-third (about 8.3 points), leaving the rest visible.
 He returns below 100% for another portion of up to one-third of a full bowl.
 Leftovers and the remaining portion survive restarting the app.
-One extra portion at 100% leaves happiness around 95% if attention is also 100%.
-Sickness still begins above 110%. Vomiting begins above 120%, after the existing
+Fullness from 90% through 110% gives maximum food comfort (100% happiness if
+attention is also 100%). Food comfort falls gradually outside that range.
+Sickness begins above 120%. Vomiting begins above 130%, after the existing
 delay, removes 15 fullness points, and retains the short walk between episodes.
 
 The Windows app is unsigned; Smart App Control may block it.

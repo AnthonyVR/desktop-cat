@@ -14,11 +14,11 @@ class HappinessTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def test_examples_and_comfort_curve(self):
-        for food, attention, expected in ((50,50,50), (100,0,0), (0,0,0),
-                                          (70,50,58.333333), (95,50,65.517241),
-                                          (70,75,72.413793), (100,5,9.523810)):
+        for food, attention, expected in ((50,50,52.631579), (100,0,0), (0,0,0),
+                                          (70,50,60.869565), (95,50,66.666667),
+                                          (70,75,76.363636), (100,5,9.523810)):
             self.assertAlmostEqual(Needs(food, attention=attention).happiness, expected, places=5)
-        for fullness, comfort in ((100,100),(105,94),(100+25/3,90),(110,100/3),(120,25),
+        for fullness, comfort in ((90,100),(100,100),(105,100),(100+25/3,100),(110,100),(120,25),
                                    (130,20),(140,17.5),(150,15),(175,15)):
             self.assertAlmostEqual(food_comfort(fullness), comfort)
         n = Needs(70, attention=50)
@@ -29,22 +29,25 @@ class HappinessTests(unittest.TestCase):
         n.give_attention(10)
         self.assertGreater(n.happiness, before)
         n.advance(60)
-        self.assertLess(n.happiness, 2*95*60/155)
+        self.assertLess(n.happiness, 2*100*60/160)
 
-    def test_sickness_always_means_less_than_half_happiness(self):
-        self.assertAlmostEqual(Needs(110, attention=100).happiness, 50)
+    def test_comfort_plateau_and_gradual_overfeeding_penalty(self):
+        self.assertAlmostEqual(Needs(110, attention=100).happiness, 100)
         self.assertGreater(Needs(175, attention=50).happiness, 0)
         self.assertGreater(Needs(175, attention=100).happiness,
                            Needs(175, attention=50).happiness)
         self.assertEqual(Needs(175, attention=0).happiness, 0)
+        for fullness in (90, 95, 100, 105, 110):
+            self.assertEqual(Needs(fullness, attention=100).happiness, 100)
+            self.assertLess(Needs(fullness, attention=50).happiness, 100)
         previous = 100
         for step in range(1000, 1751):
             value = Needs(step / 10, attention=100).happiness
             self.assertLessEqual(value, previous)
-            if step > 1100:
+            if step >= 1200:
                 self.assertLess(value, 50)
             previous = value
-        for boundary in (100, 100+25/3, 110, 120, 130, 150):
+        for boundary in (90, 110, 120, 130, 150):
             self.assertAlmostEqual(food_comfort(boundary - 1e-7),
                                    food_comfort(boundary + 1e-7), places=5)
 
@@ -62,16 +65,16 @@ class HappinessTests(unittest.TestCase):
             path.write_text(json.dumps(data))
             p = GameCat(save_path=path)
             p.timer.stop()
-            self.assertAlmostEqual(p.needs.happiness, 2*70*50/120)
+            self.assertAlmostEqual(p.needs.happiness, 2*(70/90*100)*50/(70/90*100+50))
             p.close()
             p = GameCat(save_path=path)
             p.timer.stop()
-            self.assertAlmostEqual(p.needs.happiness, 2*70*50/120)
+            self.assertAlmostEqual(p.needs.happiness, 2*(70/90*100)*50/(70/90*100+50))
             p.close()
 
     def test_meter_renders_partial_paws_and_updates(self):
         menu = QMenu()
-        needs = Needs(50, attention=50)
+        needs = Needs(45, attention=50)
         meter = add_happiness_meter(menu, needs).defaultWidget()
         half = meter.grab().toImage()
         self.assertIn('2.5', meter.accessibleDescription())

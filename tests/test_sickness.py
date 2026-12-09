@@ -30,14 +30,14 @@ class SicknessTests(unittest.TestCase):
 
     def test_strict_threshold_subtracts_fifteen_and_stops_below_threshold(self):
         p = self.pet
-        p.needs.fullness = 120
+        p.needs.fullness = 130
         p.advance(11)
         self.assertFalse(p.vomit_pending)
-        p.needs.fullness = 120.01
+        p.needs.fullness = 130.01
         self.until(lambda: p.state == 'vomit')
         self.assertEqual(len(p.puddles), 0)
         self.until(lambda: bool(p.puddles))
-        self.assertAlmostEqual(p.needs.fullness, 105.01)
+        self.assertAlmostEqual(p.needs.fullness, 115.01)
         self.until(lambda: not p.vomit_pending)
         for _ in range(1000):
             p.advance(.02)
@@ -81,7 +81,7 @@ class SicknessTests(unittest.TestCase):
             finally:
                 restored.close()
         p.activity_clock.paused = False
-        p.needs.fullness = 120
+        p.needs.fullness = 130
         p.advance(.1)
         self.assertEqual(p.vomit_delay_elapsed, 0)
 
@@ -122,13 +122,13 @@ class SicknessTests(unittest.TestCase):
             finally:
                 restored.close()
 
-    def test_sick_sitting_and_walking_only_above_110(self):
+    def test_sick_sitting_and_walking_only_above_120(self):
         p = self.pet
-        p.needs.fullness = 110
+        p.needs.fullness = 120
         original = p.grab().toImage()
-        p.needs.fullness = 111
+        p.needs.fullness = 121
         self.assertNotEqual(p.grab().toImage(), original)
-        p.needs.fullness = 110
+        p.needs.fullness = 120
         self.assertEqual(p.grab().toImage(), original)
         p.enter_state('walk', 100)
         walking = p.grab().toImage()
@@ -141,7 +141,7 @@ class SicknessTests(unittest.TestCase):
                 for frame in range(8):
                     p.frame_index = frame
                     self.assertFalse(p.grab().isNull())
-        p.needs.fullness = 110
+        p.needs.fullness = 120
         p.direction = 1
         p.enter_state('walk', 100)
         self.assertEqual(p.grab().toImage(), walking)

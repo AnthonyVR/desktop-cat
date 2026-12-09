@@ -272,7 +272,7 @@ class GameCat(SicknessMixin, Cat):
             super().request_sleep()
 
     def request_groom(self):
-        if self.dead or (self.game_ready and (self.vomit_pending or self.needs.fullness > 110 or self.needs.attention < 50)):
+        if self.dead or (self.game_ready and (self.vomit_pending or self.needs.fullness > 120 or self.needs.attention < 50)):
             return
         self.stop_interacting()
         if self.game_ready:
@@ -324,7 +324,7 @@ class GameCat(SicknessMixin, Cat):
             self.record_active_day()
         self.needs.advance(active_dt)
         self.bathroom_remaining = max(0, self.bathroom_remaining - active_dt)
-        if self.needs.fullness > 110:
+        if self.needs.fullness > 120:
             self.playing = False
         if self.needs.fullness <= 0:
             self.die()
@@ -351,7 +351,7 @@ class GameCat(SicknessMixin, Cat):
         else:
             self.schedule.advance(active_dt)
             if self.post_meal_groom and (self.needs.fullness < 30 - 1e-9
-                                        or self.needs.fullness > 110 or self.needs.attention < 50 or self.activity != 'groom'):
+                                        or self.needs.fullness > 120 or self.needs.attention < 50 or self.activity != 'groom'):
                 self.post_meal_groom = False
             if (self.activity is not None and activity_shares(self.needs.fullness, self.needs.attention)[self.activity] == 0
                     and not (self.activity == 'groom' and self.post_meal_groom)):
@@ -442,7 +442,7 @@ class GameCat(SicknessMixin, Cat):
             super().request_wake()
 
     def prepare_sprite(self, frame):
-        if not self.game_ready or self.dead or self.needs.fullness <= 110:
+        if not self.game_ready or self.dead or self.needs.fullness <= 120:
             return frame
         key = frame.cacheKey()
         if key not in self.sick_color_cache:
@@ -461,7 +461,7 @@ class GameCat(SicknessMixin, Cat):
                 elif self.state in ('walk', 'stop') or (self.state == 'walk_to_food' and not self.food_approach_running()):
                     frame = self.sick_walk_frames[self.frame_index]
             if frame is not None:
-                if self.needs.fullness <= 110:
+                if self.needs.fullness <= 120:
                     key = frame.cacheKey()
                     if key not in self.unhappy_color_cache:
                         self.unhappy_color_cache[key] = neutral_sick_muzzle(frame)
@@ -558,7 +558,7 @@ class GameCat(SicknessMixin, Cat):
             self.needs.feed(consumed)
             if self.state == 'raise_head' and (self.food.amount == 0 or self.food_waiting):
                 # Fractional bites can sum to 29.9999999999999 at the boundary.
-                self.post_meal_groom = (30 - 1e-9 <= self.needs.fullness <= 110
+                self.post_meal_groom = (30 - 1e-9 <= self.needs.fullness <= 120
                                         and self.needs.attention >= 50)
                 if self.post_meal_groom:
                     self.pending_action = None
@@ -645,7 +645,7 @@ class GameCat(SicknessMixin, Cat):
             return
         enabled = self.play_toy.phase == 'hidden'
         self.stop_interacting()
-        self.playing = enabled and self.needs.fullness <= 110 and not self.vomit_pending
+        self.playing = enabled and self.needs.fullness <= 120 and not self.vomit_pending
         if enabled:
             self.play_toy.launch(self.cursor_position())
         if self.playing:
@@ -943,7 +943,7 @@ class GameCat(SicknessMixin, Cat):
             if self.debug:
                 menu.addAction(f'Fullness: {self.needs.fullness:.1f}%').setEnabled(False)
                 menu.addAction(f'Attention: {self.needs.attention:.1f}%').setEnabled(False)
-                if self.needs.fullness > 110:
+                if self.needs.fullness > 120:
                     menu.addAction('Feeling sick from overeating').setEnabled(False)
                 shares = activity_shares(self.needs.fullness, self.needs.attention)
                 menu.addAction(f"Routine targets: {shares['sleep']:.0%} sleep, {shares['groom']:.0%} grooming").setEnabled(False)
@@ -959,7 +959,7 @@ class GameCat(SicknessMixin, Cat):
             if self.debug:
                 menu.addSeparator()
                 menu.addAction('Groom', self.request_groom).setEnabled(
-                    not self.paused and self.needs.fullness <= 110 and self.needs.attention >= 50)
+                    not self.paused and self.needs.fullness <= 120 and self.needs.attention >= 50)
                 for name, label in (('meow', 'Meow'), ('stretch', 'Stretch'), ('turn', 'Turn around'), ('bathroom', 'Use litter tray')):
                     menu.addAction(label, lambda checked=False, n=name: self.request_action(n)).setEnabled(not self.paused)
                 menu.addAction('Wake up' if self.state == 'sleep' else 'Take a nap',

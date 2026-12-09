@@ -100,7 +100,7 @@ class GameplayTests(unittest.TestCase):
 
     def test_sickness_meow_plays_when_due(self):
         p = self.pet
-        p.needs.fullness = 115
+        p.needs.fullness = 125
         p.needs.meow_progress = 1
         self.until(lambda: p.state == 'meow')
         self.assertEqual(p.needs.meow_progress, 0)
@@ -129,7 +129,7 @@ class GameplayTests(unittest.TestCase):
     def test_post_meal_groom_threshold_uses_resulting_fullness(self):
         p = self.pet
         p.needs.advance = lambda dt: None
-        for before in (4, 5, 10, 50, 84.99, 85.01, 95):
+        for before in (4, 5, 10, 50, 94.99, 95.01, 96):
             p.stop_interacting()
             p.post_meal_groom = False
             p.activity = None
@@ -140,20 +140,20 @@ class GameplayTests(unittest.TestCase):
             self.until(lambda: p.state == 'eat')
             self.until(lambda: p.state == 'raise_head')
             self.assertAlmostEqual(p.needs.fullness, before+25)
-            self.assertEqual(p.post_meal_groom, 5 <= before <= 85)
+            self.assertEqual(p.post_meal_groom, 5 <= before <= 95)
             self.until(lambda: p.food_x is None)
-            if 5 <= before <= 85:
+            if 5 <= before <= 95:
                 self.until(lambda: p.state == 'groom')
                 self.until(lambda: p.state != 'groom')
                 self.assertFalse(p.post_meal_groom)
 
     def test_sickness_blocks_manual_groom_and_ends_existing_session(self):
         p = self.pet
-        p.needs.fullness = 110
+        p.needs.fullness = 120
         p.request_groom()
         self.assertEqual(p.activity, 'groom')
         self.until(lambda: p.state == 'groom')
-        p.needs.fullness = 111
+        p.needs.fullness = 121
         p.post_meal_groom = True
         self.until(lambda: p.state != 'groom')
         self.assertFalse(p.post_meal_groom)
@@ -322,20 +322,20 @@ class GameplayTests(unittest.TestCase):
 
     def test_sickness_refuses_play_and_cancels_active_chase(self):
         p = self.pet
-        p.needs.fullness = 111
+        p.needs.fullness = 121
         p.toggle_play()
         self.assertFalse(p.playing)
         self.assertTrue(p.play_toy.isVisible())
         p.toggle_play()
-        p.needs.fullness = 110
+        p.needs.fullness = 120
         p.cursor_position = lambda: (600, 10)
         p.toggle_play()
         self.until(lambda: p.state == 'run')
-        p.needs.fullness = 111
+        p.needs.fullness = 121
         p.advance(.02)
         self.assertFalse(p.playing)
         self.assertNotEqual(p.state, 'run')
-        p.needs.fullness = 110
+        p.needs.fullness = 120
         p.advance(.02)
         self.assertFalse(p.playing)
         p.toggle_play()
@@ -587,7 +587,7 @@ class GameplayTests(unittest.TestCase):
 
     def test_overfull_blocks_naps_and_wakes_existing_sleep(self):
         p = self.pet
-        p.needs.fullness = 110.01
+        p.needs.fullness = 120.01
         p.activity = 'idle'
         p.enter_state('idle', 50)
         p.request_sleep()
@@ -597,7 +597,7 @@ class GameplayTests(unittest.TestCase):
         p.advance(.1)
         self.assertEqual(p.state, 'wake_up')
         self.assertNotEqual(p.activity, 'sleep')
-        p.needs.fullness = 110
+        p.needs.fullness = 120
         p.request_sleep()
         self.assertEqual(p.activity, 'sleep')
 

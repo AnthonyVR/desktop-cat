@@ -12,12 +12,12 @@ class BehaviourTests(unittest.TestCase):
                                (39.99, 3), (30, 3), (29.99, 15), (20, 15), (19.99, 60),
                                (10, 60), (9.99, 180), (5, 180), (4.99, None), (0, None)):
             self.assertEqual(meow_rate(fullness), rate)
-        for fullness, sleeping in ((120,0),(110.01,0),(110,.65),(100,.65),(80,.65),(79.99,.6),(60,.6),
+        for fullness, sleeping in ((130,0),(120.01,0),(120,.65),(100,.65),(80,.65),(79.99,.6),(60,.6),
                                    (59.99,.6),(40,.6),(39.99,.4),(30,.4),
                                    (29.99,.2),(20,.2),(19.99,0),(5,0)):
             shares = activity_shares(fullness)
             self.assertEqual(shares['sleep'], sleeping)
-            self.assertEqual(shares['groom'], .1 if 40 <= fullness <= 110 else 0)
+            self.assertEqual(shares['groom'], .1 if 40 <= fullness <= 120 else 0)
             self.assertAlmostEqual(sum(shares.values()), 1)
 
     def test_hunger_and_meow_progress_independent_of_tick_size(self):
@@ -38,11 +38,11 @@ class BehaviourTests(unittest.TestCase):
         self.assertTrue(a.meow_due)
 
     def test_sickness_meows_thresholds_jitter_and_tick_independence(self):
-        for fullness, rate in ((110, 0), (110.01, 12), (120, 12),
-                               (120.01, 30), (130, 30), (130.01, 60)):
+        for fullness, rate in ((120, 0), (120.01, 12), (130, 12),
+                               (130.01, 30), (140, 30), (140.01, 60)):
             self.assertEqual(meow_rate(fullness), rate)
         for factor in (.8, 1.2):
-            n = Needs(115, sickness_meow_factor=factor)
+            n = Needs(125, sickness_meow_factor=factor)
             n.advance(300 * factor - 1)
             self.assertFalse(n.meow_due)
             n.advance(1.01)
@@ -114,7 +114,7 @@ class BehaviourTests(unittest.TestCase):
             name, duration = ActivitySchedule().choose(fullness, random.Random(12))
             self.assertEqual(name, 'sleep')
             self.assertEqual(duration, naps[0])
-        for fullness in (150, 110.01, 19.99, 10, 5, 0):
+        for fullness in (150, 120.01, 19.99, 10, 5, 0):
             self.assertIsNone(nap_duration(fullness))
             self.assertNotEqual(ActivitySchedule().choose(fullness)[0], 'sleep')
 
