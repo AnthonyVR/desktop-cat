@@ -39,7 +39,7 @@ class LeftoverTests(unittest.TestCase):
         p.drop_food(500)
         self.finish_portion()
         self.assertAlmostEqual(p.needs.fullness, 100 + 25 / 3)
-        self.assertAlmostEqual(p.needs.happiness, 18000 / 190)
+        self.assertAlmostEqual(p.needs.happiness, 100)
         self.assertTrue(p.post_meal_groom)
         self.assertTrue(p.food.isVisible())
         self.assertAlmostEqual(p.food.amount, 2 / 3)
@@ -67,15 +67,15 @@ class LeftoverTests(unittest.TestCase):
         self.assertFalse(p.food.isVisible())
         self.assertIsNone(p.food_x)
 
-    def test_three_new_bowls_can_still_trigger_vomiting(self):
+    def test_four_new_bowls_can_still_trigger_vomiting(self):
         p = self.cat
-        for expected in (100 + 25 / 3, 100 + 50 / 3, 125):
+        for expected in (100 + 25 / 3, 100 + 50 / 3, 125, 100 + 100 / 3):
             p.drop_food(500)
             self.finish_portion()
             self.assertAlmostEqual(p.needs.fullness, expected)
             self.assertFalse(p.vomit_pending)
         self.until(lambda: bool(p.puddles))
-        self.assertAlmostEqual(p.needs.fullness, 110)
+        self.assertAlmostEqual(p.needs.fullness, 100 + 100 / 3 - 15)
 
     def test_leftover_wait_and_mid_meal_budget_survive_restart(self):
         p = self.cat

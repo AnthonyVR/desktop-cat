@@ -23,7 +23,7 @@ class AttentionRulesTests(unittest.TestCase):
                                 (20, 24), (10, 36), (5, 60), (4.9, None), (0, None)):
             self.assertEqual(attention_meow_rate(attention), rate)
         for fullness, attention, expected in ((25, 25, 24), (15, 25, 60),
-                                               (115, 25, 24), (135, 25, 60),
+                                               (115, 25, 24), (135, 25, 30), (145, 25, 60),
                                                (100, 4, None), (4, 100, None)):
             self.assertEqual(Needs(fullness, attention=attention).vocal_rate(), expected)
 
@@ -174,7 +174,7 @@ class AttentionGameplayTests(unittest.TestCase):
         self.assertLess(p.needs.happiness, 50)
         lonely = p.grab().toImage()
         self.assertNotEqual(normal, lonely)
-        p.needs.fullness = 111
+        p.needs.fullness = 121
         sick = p.grab().toImage()
         self.assertNotEqual(lonely, sick)
         p.needs.fullness = 100
