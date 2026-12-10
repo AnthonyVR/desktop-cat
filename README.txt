@@ -29,7 +29,9 @@ does count, and age stops at death. Existing saves begin counting from this upda
 He uses the litter tray every 2–4 active hours, waiting until he is free without
 interrupting sleep, meals or play. The timer survives restarts and pauses with the game.
 
-A bowl adds 25 fullness points if eaten completely. When offered at 100% fullness
+A bowl adds 25 fullness points if eaten completely. Offered below 100%, a meal
+is limited to the amount needed to reach 110%, leaving any excess in the bowl.
+When offered at 100% fullness
 or above, he eats only one-third (about 8.3 points), leaving the rest visible.
 He returns below 100% for another portion of up to one-third of a full bowl.
 Leftovers and the remaining portion survive restarting the app.

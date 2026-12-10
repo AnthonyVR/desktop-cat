@@ -8,10 +8,10 @@ the new DesktopCat folder into your existing DesktopCat folder, replacing files.
 Keep the same folder and EXE path so your existing autostart setup still works.
 Your saved cat is stored separately and will be preserved.
 
-New in this update: fullness between 90% and 110% gives maximum food comfort
-(100% happiness with full attention). Sickness now begins above 120%, and
-vomiting above 130%. Activity restrictions and sickness meows follow the new
-thresholds. Each vomit still removes 15 fullness points.
+New in this update: attention paws and a circular fullness gauge with a bowl
+in the center. The gauge marks 70–110% and shows the current percentage on hover.
+Meals offered below 100% fullness now stop at 110%, leaving excess food behind.
+At 100% or above, the existing one-third portion rule still applies.
 
 This build passed the regression tests and a packaged EXE startup check on Windows.
 The app is unsigned; Windows Smart App Control may still block it.

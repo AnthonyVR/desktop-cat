@@ -5,7 +5,7 @@ import unittest
 from PySide6.QtWidgets import QApplication, QMenu
 from behaviour import Needs, food_comfort
 from gameplay import GameCat
-from happiness_meter import add_happiness_meter
+from happiness_meter import add_attention_meter
 
 
 class HappinessTests(unittest.TestCase):
@@ -75,9 +75,14 @@ class HappinessTests(unittest.TestCase):
     def test_meter_renders_partial_paws_and_updates(self):
         menu = QMenu()
         needs = Needs(45, attention=50)
-        meter = add_happiness_meter(menu, needs).defaultWidget()
+        meter = add_attention_meter(menu, needs).defaultWidget()
         half = meter.grab().toImage()
         self.assertIn('2.5', meter.accessibleDescription())
+        self.assertEqual(meter.accessibleName(), 'Attention')
+        self.assertEqual(meter.toolTip(), 'Attention: 50.0%')
+        needs.fullness = 0
+        meter.refresh()
+        self.assertEqual(half, meter.grab().toImage())
         needs.attention = 0
         meter.refresh()
         empty = meter.grab().toImage()

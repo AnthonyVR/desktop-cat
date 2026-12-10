@@ -49,6 +49,23 @@ class LeftoverTests(unittest.TestCase):
             self.assertNotEqual(p.state, 'eat')
         self.assertAlmostEqual(p.food.amount, 2 / 3)
 
+    def test_single_meal_cannot_overshoot_comfort_from_below_100(self):
+        p = self.cat
+        for before, after in ((70, 95), (85, 110), (90, 110), (99, 110), (100, 100 + 25 / 3)):
+            with self.subTest(fullness=before):
+                p.remove_food()
+                p.pending_action = None
+                p.activity = None
+                p.enter_state('idle', 50)
+                p.needs.fullness = before
+                p.drop_food(500)
+                self.finish_portion()
+                self.assertAlmostEqual(p.needs.fullness, after)
+                self.assertAlmostEqual(p.food.amount, 1 - (after - before) / 25)
+                if before > 85:
+                    self.assertTrue(p.food_waiting)
+                    self.assertFalse(p.food_available())
+
     def test_leftovers_return_only_below_100_and_empty_on_third_visit(self):
         p = self.cat
         p.drop_food(500)

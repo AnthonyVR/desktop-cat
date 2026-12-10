@@ -31,11 +31,12 @@ class GameplayTests(unittest.TestCase):
         p.needs.fullness = 95
         p.drop_food(p.position_x + p.mouth_offset(1))
         elapsed = 0
-        while p.food_x is not None and elapsed < 50:
+        while not p.food_waiting and elapsed < 50:
             p.advance(.02)
             elapsed += .02
-        self.assertIsNone(p.food_x)
-        self.assertAlmostEqual(p.needs.fullness, 120 - elapsed * 10 / 3600, places=6)
+        self.assertTrue(p.food_waiting)
+        self.assertAlmostEqual(p.food.amount, .4)
+        self.assertAlmostEqual(p.needs.fullness, 110 - elapsed * 10 / 3600, places=6)
 
     def test_waiting_food_skips_wake_stretch(self):
         p = self.pet
@@ -139,10 +140,10 @@ class GameplayTests(unittest.TestCase):
             p.drop_food(500)
             self.until(lambda: p.state == 'eat')
             self.until(lambda: p.state == 'raise_head')
-            self.assertAlmostEqual(p.needs.fullness, before+25)
-            self.assertEqual(p.post_meal_groom, 5 <= before <= 95)
-            self.until(lambda: p.food_x is None)
-            if 5 <= before <= 95:
+            self.assertAlmostEqual(p.needs.fullness, min(110, before+25))
+            self.assertEqual(p.post_meal_groom, before >= 5)
+            self.until(lambda: p.state != 'raise_head')
+            if before >= 5:
                 self.until(lambda: p.state == 'groom')
                 self.until(lambda: p.state != 'groom')
                 self.assertFalse(p.post_meal_groom)

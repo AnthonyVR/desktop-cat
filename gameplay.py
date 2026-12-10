@@ -12,12 +12,12 @@ from PySide6.QtWidgets import QApplication, QMenu
 from PySide6.QtCore import Qt, QRect, QRectF
 
 from cat import Cat, ANIMATION_PATH, TRANSITION_DURATION, SLEEP_TRANSITION_DURATION, GROOM_DURATION, GROOM_SEQUENCE, EAT_DURATION, SEATED_SIZE_FACTOR
-from behaviour import Needs, ActivityClock, SaveStore, ActivitySchedule, activity_shares, nap_duration
+from behaviour import Needs, ActivityClock, SaveStore, ActivitySchedule, activity_shares, nap_duration, BOWL_POINTS
 from animation_clips import AnimationClip
 from sickness import SicknessMixin
 from sickness_color import green_white_fur, neutral_sick_muzzle
 from play_toy import PlayToy, BowlDropPreview
-from happiness_meter import add_happiness_meter, add_age_display
+from happiness_meter import add_attention_meter, add_fullness_meter, add_age_display
 from care_icons import care_icon
 
 
@@ -185,7 +185,13 @@ class GameCat(SicknessMixin, Cat):
         super().drop_food(x)
         if not queued:
             self.food_waiting = False
-            self.meal_end_amount = 2 / 3 if self.game_ready and self.needs.fullness >= 100 else 0.0
+            if self.game_ready and self.needs.fullness >= 100:
+                self.meal_end_amount = 2 / 3
+            elif self.game_ready:
+                portion = min(1.0, (110 - self.needs.fullness) / BOWL_POINTS)
+                self.meal_end_amount = 1 - portion
+            else:
+                self.meal_end_amount = 0.0
         if self.game_ready:
             self.save_game()
 
@@ -937,7 +943,8 @@ class GameCat(SicknessMixin, Cat):
             menu.addAction('Dead').setEnabled(False)
             self.add_age_to_menu(menu)
         else:
-            add_happiness_meter(menu, self.needs)
+            add_attention_meter(menu, self.needs)
+            add_fullness_meter(menu, self.needs)
             self.add_age_to_menu(menu)
             menu.addSeparator()
             if self.debug:
