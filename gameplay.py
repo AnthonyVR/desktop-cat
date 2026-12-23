@@ -698,7 +698,7 @@ class GameCat(SicknessMixin, Cat):
                 if pet_state:
                     if self.state == 'pet_end':
                         if self.pet_reward_active and not self.paused and not self.food_available():
-                            points = 5 + 5 * int((self.pet_attention_seconds + 1e-8) / 5)
+                            points = 20 + 5 * int((self.pet_attention_seconds + 1e-8) / 5)
                             self.reward_attention(points)
                         self.pet_reward_active = False
                         self.enter_state('idle', float('inf'))
@@ -709,7 +709,7 @@ class GameCat(SicknessMixin, Cat):
                     # Preserve a petting hold begun while he was pawing.
                     if (self.playing and not self.paused and not self.food_available()
                             and self.play_toy.phase == 'landed'):
-                        self.reward_attention(10)
+                        self.reward_attention(40)
                     self.playing = False
                     self.play_toy.cancel()
                     self.activity = None

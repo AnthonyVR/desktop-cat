@@ -70,10 +70,10 @@ class AttentionGameplayTests(unittest.TestCase):
     def test_menu_pets_reward_only_completed_animation_and_can_repeat(self):
         p = self.pet
         p.needs.advance = lambda dt: None
-        for expected in (65, 70):
+        for expected in (80, 100):
             p.request_action('pet_once')
             self.until(lambda: p.state == 'pet_once')
-            self.assertEqual(p.needs.attention, expected - 5)
+            self.assertEqual(p.needs.attention, expected - 20)
             self.until(lambda: p.state == 'idle')
             self.assertEqual(p.needs.attention, expected)
         p.request_action('pet_once')
@@ -81,9 +81,9 @@ class AttentionGameplayTests(unittest.TestCase):
         p.activity_clock.paused = True
         for _ in range(200):
             p.advance(.02)
-        self.assertEqual(p.needs.attention, 70)
+        self.assertEqual(p.needs.attention, 100)
 
-    def test_six_seconds_of_actual_petting_earns_ten_after_finish(self):
+    def test_six_seconds_of_actual_petting_earns_twenty_five_after_finish(self):
         p = self.pet
         p.needs.advance = lambda dt: None
         p.begin_petting()
@@ -93,11 +93,11 @@ class AttentionGameplayTests(unittest.TestCase):
         self.assertEqual(p.needs.attention, 60)
         p.pet_held = False
         self.until(lambda: p.state == 'idle')
-        self.assertEqual(p.needs.attention, 70)
+        self.assertEqual(p.needs.attention, 85)
         p.advance(1)
-        self.assertEqual(p.needs.attention, 70)
+        self.assertEqual(p.needs.attention, 85)
 
-    def test_completed_play_rewards_ten_but_cancellation_does_not(self):
+    def test_completed_play_rewards_forty_but_cancellation_does_not(self):
         p = self.pet
         p.needs.advance = lambda dt: None
         p.cursor_position = lambda: (400, 100)
@@ -105,12 +105,12 @@ class AttentionGameplayTests(unittest.TestCase):
         self.until(lambda: p.state == 'paw')
         self.assertEqual(p.needs.attention, 60)
         self.until(lambda: not p.playing)
-        self.assertEqual(p.needs.attention, 70)
+        self.assertEqual(p.needs.attention, 100)
         p.toggle_play()
         self.until(lambda: p.state == 'paw')
         p.toggle_play()
         self.until(lambda: p.state != 'paw')
-        self.assertEqual(p.needs.attention, 70)
+        self.assertEqual(p.needs.attention, 100)
 
     def test_attention_pauses_persists_and_old_saves_start_at_sixty(self):
         p = self.pet

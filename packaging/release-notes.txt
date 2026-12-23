@@ -8,10 +8,9 @@ the new DesktopCat folder into your existing DesktopCat folder, replacing files.
 Keep the same folder and EXE path so your existing autostart setup still works.
 Your saved cat is stored separately and will be preserved.
 
-New in this update: attention paws and a circular fullness gauge with a bowl
-in the center. The gauge marks 70–110% and shows the current percentage on hover.
-Meals offered below 100% fullness now stop at 110%, leaving excess food behind.
-At 100% or above, the existing one-third portion rule still applies.
+New in this update: completed petting gives 20 attention and completed play gives
+40 attention. Held petting still adds 5 extra points per five seconds.
+Attention remains capped at 100%.
 
 This build passed the regression tests and a packaged EXE startup check on Windows.
 The app is unsigned; Windows Smart App Control may still block it.
